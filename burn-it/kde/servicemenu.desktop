@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Service
+MimeType=application/octet-stream;inode/directory;all/allfiles;
+Actions=toBurnIt;
+X-KDE-Priority=TopLevel
+
+[Desktop Action toBurnIt]
+Name=Copy into Burn-It
+Icon=folder-red
+Exec=cp -r --no-dereference -t @HOME@/Burn-It/workspace -- %F

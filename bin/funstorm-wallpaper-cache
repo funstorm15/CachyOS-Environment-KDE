@@ -1,0 +1,54 @@
+#!/usr/bin/python3 -I
+"""Ready-made copies of every picture in ~/Pictures/Wallpapers, so nothing has to decode an 8K original
+while you wait: screen/ (the whole screen), wide/ (selected in the picker), slice/ (the others).
+Only new or changed pictures are processed. Prints "changed" when the list is different."""
+import hashlib, json, os, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from urllib.parse import quote
+
+SRC = Path.home() / "Pictures/Wallpapers"
+OUT = Path.home() / ".local/share/funstorm-wallpapers"
+LIST = OUT / "list.json"
+SIZES = {"screen": (2560, 1600), "wide": (1536, 950), "slice": (240, 864)}
+KINDS = {".jpg", ".jpeg", ".png", ".webp"}
+
+def ident(path):  # the wallpaper plugin computes the same: Qt.md5(encodeURIComponent(path))
+    return hashlib.md5(quote(path, safe="!~*'()-_.").encode()).hexdigest()
+
+def build(item):
+    chains, args = [], []
+    for name, (w, h) in SIZES.items():
+        tmp = OUT / name / f".{item['id']}.jpg"
+        chains.append(f"[{name}0]scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h}[{name}]")
+        args += ["-map", f"[{name}]", "-frames:v", "1", "-pix_fmt", "yuvj444p", "-q:v", "1" if name == "screen" else "3", "-qmin", "1", str(tmp)]
+    graph = f"[0:v]split={len(SIZES)}" + "".join(f"[{n}0]" for n in SIZES) + ";" + ";".join(chains)
+    ok = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-noautorotate", "-threads", "2", "-i", item["path"],
+                         "-filter_complex", graph, *args], capture_output=True).returncode == 0
+    for name in SIZES:
+        tmp = OUT / name / f".{item['id']}.jpg"
+        if ok: tmp.replace(OUT / name / f"{item['id']}.jpg")
+        else: tmp.unlink(missing_ok=True)
+    return ok
+
+for name in SIZES: (OUT / name).mkdir(parents=True, exist_ok=True)
+try: old = json.loads(LIST.read_text())
+except (OSError, ValueError): old = []
+known = {i["id"]: i["stamp"] for i in old}
+items = []
+for p in sorted(SRC.glob("*/*"), key=lambda p: (p.name.lower(), str(p))) + sorted(SRC.glob("*.*")):
+    if p.suffix.lower() in KINDS and p.is_file():
+        st = p.stat()
+        items.append({"path": str(p), "id": ident(str(p)), "stamp": f"{st.st_mtime_ns}-{st.st_size}"})
+todo = [i for i in items if known.get(i["id"]) != i["stamp"] or not all((OUT / n / f"{i['id']}.jpg").exists() for n in SIZES)]
+with ThreadPoolExecutor(5) as pool:
+    bad = {i["id"] for i, ok in zip(todo, pool.map(build, todo)) if not ok}
+items = [i for i in items if i["id"] not in bad]
+if items != old:
+    tmp = LIST.with_suffix(".tmp"); tmp.write_text(json.dumps(items, ensure_ascii=False)); tmp.replace(LIST)
+    keep = {i["id"] for i in items}
+    for name in SIZES:
+        for f in (OUT / name).glob("*.jpg"):
+            if f.stem.lstrip(".") not in keep: f.unlink()
+    print("changed")
+if bad: print(f"{len(bad)} pictures could not be read", file=sys.stderr)

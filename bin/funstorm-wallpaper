@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Open the wallpaper picker (double-click on the desktop; Meta+Ctrl+Space goes to it directly).
+# The picker waits in memory as funstorm-picker.service and listens for this KWin shortcut.
+systemctl --user is-active -q funstorm-picker || { systemctl --user start funstorm-picker; sleep 0.6; }
+exec qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut 'Wallpaper Picker'
