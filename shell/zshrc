@@ -1,0 +1,25 @@
+# Sourced from ~/.zshrc by the CachyOS Environment KDE installer.
+# history
+HISTSIZE=50000; SAVEHIST=50000
+setopt HIST_IGNORE_ALL_DUPS HIST_REDUCE_BLANKS SHARE_HISTORY INC_APPEND_HISTORY
+# fzf: Ctrl+R history, Ctrl+T files, Alt+C directories
+[[ -f /usr/share/fzf/key-bindings.zsh ]] && source /usr/share/fzf/key-bindings.zsh
+[[ -f /usr/share/fzf/completion.zsh ]] && source /usr/share/fzf/completion.zsh
+export FZF_DEFAULT_OPTS='--height 40% --layout=reverse --border --color=bw'
+# nicer ls / cat
+export EZA_COLORS='reset:di=1;97:ex=1;37:ln=3;37:fi=37:*.md=37:*.iso=90'
+export LS_COLORS='di=1;97:ln=3;37:ex=1;37'
+ZSH_HIGHLIGHT_STYLES[command]='fg=white,bold'
+ZSH_HIGHLIGHT_STYLES[builtin]='fg=white,bold'
+ZSH_HIGHLIGHT_STYLES[alias]='fg=white,bold'
+ZSH_HIGHLIGHT_STYLES[function]='fg=white,bold'
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=240'
+alias ls='eza --icons --group-directories-first'
+alias ll='eza -l --icons --git --group-directories-first'
+alias la='eza -la --icons --git --group-directories-first'
+alias lt='eza --tree --level=2 --icons'
+alias cat='bat --paging=never --style=plain'
+alias ..='cd ..'
+alias ...='cd ../..'
+alias update='sudo pacman -Syu'
+export PATH="$HOME/.local/bin:$PATH"

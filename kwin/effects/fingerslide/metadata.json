@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [{ "Name": "funstorm" }],
+        "Category": "Window Management",
+        "Description": "Three fingers move the drop in the panel; lifting them goes to that desktop",
+        "EnabledByDefault": false,
+        "Id": "fingerslide",
+        "License": "GPL",
+        "Name": "Finger Desktop Picker"
+    },
+    "X-Plasma-API": "javascript"
+}

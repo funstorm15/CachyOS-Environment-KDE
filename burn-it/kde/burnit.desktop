@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Application
+Name=Burn-It
+Comment=Browser and terminal that leave nothing behind
+Icon=folder-red
+Exec=@BIN@ open
+Categories=Utility;
+Keywords=ctf;incognito;private;sandbox;burn;
+StartupNotify=false
+Actions=terminal;browser;files;
+
+[Desktop Action terminal]
+Name=Terminal
+Exec=@BIN@ open terminal
+
+[Desktop Action browser]
+Name=Browser
+Exec=@BIN@ open browser
+
+[Desktop Action files]
+Name=Files
+Exec=@BIN@ open files

@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Authors": [{ "Name": "funstorm" }],
+        "Description": "Never leaves the keyboard without a window: focuses the one under the mouse",
+        "Id": "funstorm-focus",
+        "Name": "Focus Guard",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js"
+}

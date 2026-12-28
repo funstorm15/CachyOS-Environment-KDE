@@ -1,0 +1,8 @@
+*.bak
+*.tmp
+.DS_Store
+.agents/
+burn-it/target/
+linpixel/build/
+linpixel/Makefile
+.qmake.stash

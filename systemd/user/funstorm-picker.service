@@ -1,0 +1,14 @@
+[Unit]
+Description=Wallpaper picker, waiting in memory
+PartOf=graphical-session.target
+After=graphical-session.target plasma-kwin_wayland.service
+
+[Service]
+Environment=QML_XHR_ALLOW_FILE_READ=1 QT_QPA_PLATFORM=wayland
+ExecStartPre=-%h/.local/bin/funstorm-wallpaper-cache
+ExecStart=/usr/bin/qml6 %h/.local/share/funstorm-picker/picker.qml
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

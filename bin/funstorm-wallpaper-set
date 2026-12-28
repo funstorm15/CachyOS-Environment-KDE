@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Set the desktop wallpaper through the animated "funstorm.reveal" plugin and give the
+# lock screen a frosted dark copy of it.
+img=$(realpath "$1") || exit 1; [ -f "$img" ] || exit 1
+js=${img//\\/\\\\}; js=${js//\'/\\\'}
+qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "
+desktops().forEach(function (d) {
+  if (d.wallpaperPlugin !== 'funstorm.reveal') d.wallpaperPlugin = 'funstorm.reveal';
+  d.currentConfigGroup = ['Wallpaper', 'funstorm.reveal', 'General'];
+  d.writeConfig('Image', 'file://$js');
+});" >/dev/null
+mkdir -p "$HOME/.local/state" && printf '%s\n' "$img" > "$HOME/.local/state/funstorm-wallpaper-current"
+(
+  # after the animation, at low priority, and only the last one when several are picked in a row
+  sleep 1; [ "$(cat "$HOME/.local/state/funstorm-wallpaper-current")" = "$img" ] || exit 0
+  lock="$HOME/.local/state/funstorm-lockscreen.png"
+  nice -n 15 ffmpeg -y -loglevel error -threads 2 -i "$img" -vf "scale=2560:-2,gblur=sigma=28,eq=brightness=-0.08:saturation=0.9" -frames:v 1 "$lock.tmp.png" \
+    && mv -f "$lock.tmp.png" "$lock" || cp -f "$img" "$lock"
+  kwriteconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin org.kde.image
+  for k in Image PreviewImage; do
+    kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key $k "file://$lock"
+  done
+) >/dev/null 2>&1 &
