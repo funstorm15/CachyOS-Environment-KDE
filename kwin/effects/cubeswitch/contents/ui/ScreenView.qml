@@ -190,6 +190,13 @@ Item {
         }
     }
 
+    function stepPending(delta) {
+        const desktops = KWinComponents.Workspace.desktops;
+        const from = effect.pendingDesktop || KWinComponents.Workspace.currentDesktop;
+        const next = (desktops.indexOf(from) + delta + desktops.length) % desktops.length;
+        effect.jumpTo(next);
+    }
+
     Keys.onReleased: (event) => {
         if ((event.key === Qt.Key_Meta || event.key === Qt.Key_Super_L || event.key === Qt.Key_Super_R || event.key === Qt.Key_Alt) && effect.altHold && effect.pendingDesktop) {
             effect.altHold = false;
@@ -201,15 +208,27 @@ Item {
     Keys.onTabPressed: (event) => {
         // Tab while the cube is open in Alt+Tab mode: next desktop
         if (effect.altHold) {
-            const desktops = KWinComponents.Workspace.desktops;
-            const from = effect.pendingDesktop || KWinComponents.Workspace.currentDesktop;
-            effect.jumpTo((desktops.indexOf(from) + 1) % desktops.length);
+            root.stepPending(1);
             event.accepted = true;
         }
     }
     Keys.onEscapePressed: effect.deactivate();
-    Keys.onLeftPressed: cameraController.rotateToLeft();
-    Keys.onRightPressed: cameraController.rotateToRight();
+    Keys.onLeftPressed: (event) => {
+        if (effect.altHold) {
+            root.stepPending(-1);
+            event.accepted = true;
+        } else {
+            cameraController.rotateToLeft();
+        }
+    }
+    Keys.onRightPressed: (event) => {
+        if (effect.altHold) {
+            root.stepPending(1);
+            event.accepted = true;
+        } else {
+            cameraController.rotateToRight();
+        }
+    }
     Keys.onEnterPressed: root.switchToSelected();
     Keys.onReturnPressed: root.switchToSelected();
     Keys.onSpacePressed: root.switchToSelected();
